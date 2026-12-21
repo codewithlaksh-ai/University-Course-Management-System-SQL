@@ -6,9 +6,8 @@ DROP DATABASE IF EXISTS university_db;
 CREATE DATABASE university_db;
 USE university_db;
 
--- =====================================================================
--- PART 1: TABLE CREATION
--- =====================================================================
+
+-- TABLE CREATION
 
 CREATE TABLE Departments (
     DepartmentID INT PRIMARY KEY AUTO_INCREMENT,
@@ -53,9 +52,7 @@ CREATE TABLE Enrollments (
 );
 
 
--- =====================================================================
--- PART 2: SAMPLE DATA  (CREATE operations)
--- =====================================================================
+-- SAMPLE DATA  (CREATE operations)
 
 INSERT INTO Departments (DepartmentID, DepartmentName) VALUES
 (1, 'Computer Science'),
@@ -111,9 +108,7 @@ INSERT INTO Enrollments (StudentID, CourseID, EnrollmentDate) VALUES
 (9, 110, '2023-08-01');
 
 
--- =====================================================================
 -- QUERY 1: CRUD OPERATIONS ON ALL TABLES
--- =====================================================================
 
 -- ---------- DEPARTMENTS ----------
 INSERT INTO Departments (DepartmentID, DepartmentName) VALUES (5, 'Physics');   -- Create
@@ -153,32 +148,26 @@ DELETE FROM Courses     WHERE CourseID = 111;
 DELETE FROM Instructors WHERE InstructorID = 6;
 DELETE FROM Departments WHERE DepartmentID = 5;
 
--- =====================================================================
+
 -- QUERY 2: Students who enrolled after 2022
--- =====================================================================
 SELECT StudentID, FirstName, LastName, EnrollmentDate FROM Students
 WHERE YEAR(EnrollmentDate) > 2022;
 
--- =====================================================================
+
 -- QUERY 3: Courses offered by Mathematics department (limit 5)
--- =====================================================================
 SELECT c.CourseID, c.CourseName, c.Credits FROM Courses c
 JOIN Departments d ON c.DepartmentID = d.DepartmentID
 WHERE d.DepartmentName = 'Mathematics'
 LIMIT 5;
 
 
--- =====================================================================
 -- QUERY 4: Number of students per course, only courses with > 5 students
--- =====================================================================
 SELECT c.CourseID, c.CourseName, COUNT(e.StudentID) AS StudentCount FROM Courses c
 JOIN Enrollments e ON c.CourseID = e.CourseID
 GROUP BY c.CourseID, c.CourseName
 HAVING COUNT(e.StudentID) > 5;
 
--- =====================================================================
 -- QUERY 5: Students enrolled in BOTH Introduction to SQL AND Data Structures
--- =====================================================================
 SELECT s.StudentID, s.FirstName, s.LastName FROM Students s
 JOIN Enrollments e ON s.StudentID = e.StudentID
 JOIN Courses c     ON e.CourseID = c.CourseID
@@ -187,57 +176,49 @@ GROUP BY s.StudentID, s.FirstName, s.LastName
 HAVING COUNT(DISTINCT c.CourseName) = 2;
 
 
--- =====================================================================
 -- QUERY 6: Students enrolled in EITHER Introduction to SQL OR Data Structures
--- =====================================================================
 SELECT DISTINCT s.StudentID, s.FirstName, s.LastName FROM Students s
 JOIN Enrollments e ON s.StudentID = e.StudentID
 JOIN Courses c ON e.CourseID = c.CourseID
 WHERE c.CourseName = 'Introduction to SQL' OR c.CourseName = 'Data Structures';
 
--- =====================================================================
+
 -- QUERY 7: Average number of credits for all courses
--- =====================================================================
 SELECT AVG(Credits) AS AvgCredits FROM Courses;
 
--- =====================================================================
+
 -- QUERY 8: Maximum salary of instructors in Computer Science
--- =====================================================================
 SELECT MAX(i.Salary) AS MaxSalary_CS FROM Instructors i
 JOIN Departments d ON i.DepartmentID = d.DepartmentID
 WHERE d.DepartmentName = 'Computer Science';
 
--- =====================================================================
+
 -- QUERY 9: Number of students enrolled in each department
 -- (via Enrollments -> Courses -> Departments; DISTINCT so a student
 --  taking 2 courses of the same dept is counted once)
--- =====================================================================
 SELECT d.DepartmentName, COUNT(DISTINCT e.StudentID) AS StudentCount FROM Departments d
 LEFT JOIN Courses c ON d.DepartmentID = c.DepartmentID
 LEFT JOIN Enrollments e ON c.CourseID = e.CourseID
 GROUP BY d.DepartmentID, d.DepartmentName;
 
--- =====================================================================
+
 -- QUERY 10: INNER JOIN - students and their courses
--- =====================================================================
 SELECT s.StudentID, s.FirstName, s.LastName, c.CourseName FROM Students s
 INNER JOIN Enrollments e ON s.StudentID = e.StudentID
 INNER JOIN Courses c ON e.CourseID = c.CourseID
 ORDER BY s.StudentID;
 
 
--- =====================================================================
+
 -- QUERY 11: LEFT JOIN - all students and their courses, if any
--- =====================================================================
 SELECT s.StudentID, s.FirstName, s.LastName, c.CourseName FROM Students s
 LEFT JOIN Enrollments e ON s.StudentID = e.StudentID
 LEFT JOIN Courses c ON e.CourseID = c.CourseID
 ORDER BY s.StudentID;
 
 
--- =====================================================================
+
 -- QUERY 12: Subquery - students enrolled in courses with > 10 students
--- =====================================================================
 SELECT DISTINCT s.StudentID, s.FirstName, s.LastName FROM Students s
 JOIN Enrollments e ON s.StudentID = e.StudentID
 WHERE e.CourseID IN ( SELECT CourseID FROM Enrollments
@@ -246,22 +227,19 @@ WHERE e.CourseID IN ( SELECT CourseID FROM Enrollments
 );
 
 
--- =====================================================================
+
 -- QUERY 13: Extract the year from EnrollmentDate of students
--- =====================================================================
 SELECT StudentID, FirstName, LastName, EnrollmentDate, 
 YEAR(EnrollmentDate) AS EnrollmentYear
 FROM Students;
 
--- =====================================================================
+
 -- QUERY 14: Concatenate instructor's first and last name
--- =====================================================================
 SELECT InstructorID, CONCAT(FirstName, ' ', LastName) AS InstructorFullName FROM Instructors;
 
 
--- =====================================================================
+
 -- QUERY 15: Running total of students enrolled in courses (window fn)
--- =====================================================================
 SELECT c.CourseID, c.CourseName,
     COUNT(e.StudentID) AS StudentCount,
     SUM(COUNT(e.StudentID)) OVER (ORDER BY c.CourseID) AS RunningTotal FROM Courses c
@@ -269,10 +247,8 @@ LEFT JOIN Enrollments e ON c.CourseID = e.CourseID
 GROUP BY c.CourseID, c.CourseName;
 
 
--- =====================================================================
 -- QUERY 16: Label students 'Senior' / 'Junior' using CASE
 -- (EnrollmentDate more than 4 years before current date => Senior)
--- =====================================================================
 SELECT StudentID, FirstName, LastName, EnrollmentDate,
     CASE
         WHEN EnrollmentDate < DATE_SUB(CURDATE(), INTERVAL 4 YEAR) THEN 'Senior'
@@ -281,6 +257,7 @@ SELECT StudentID, FirstName, LastName, EnrollmentDate,
 FROM Students;
 
 
-
 -- ============================ END OF PROJECT =========================
+
+
 
